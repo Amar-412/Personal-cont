@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 
@@ -8,7 +8,40 @@ const FarmerDashboard = () => {
   const [draft, setDraft] = useState({ name: '', description: '', price: '', inventory: '', imageDataUrl: '', category: 'General', location: '' });
   const [showMessages, setShowMessages] = useState(false);
   const [showOrders, setShowOrders] = useState(false);
-  const myOrders = useMemo(() => orders.filter((o) => products.find((p) => p.id === o.productId && p.ownerId === user?.id)), [orders, products, user]);
+  const [myOrders, setMyOrders] = useState([]);
+
+  useEffect(() => {
+    if (user) {
+      const loadOrders = () => {
+        const allTx = JSON.parse(localStorage.getItem('transactions') || '[]');
+        const loggedInFarmer = user;
+        const farmerOrders = allTx.filter(t => t.farmerEmail === loggedInFarmer.email);
+        
+        // Transform transactions to match the order format expected by the UI
+        const transformedOrders = farmerOrders.flatMap(tx => 
+          tx.items.map(item => ({
+            id: tx.transactionId,
+            productId: item.productId,
+            productName: item.name,
+            buyerName: tx.buyerName,
+            quantity: item.quantity,
+            status: tx.status.toLowerCase() || 'completed',
+            createdAt: new Date(tx.date).getTime()
+          }))
+        );
+        
+        setMyOrders(transformedOrders);
+      };
+      
+      loadOrders();
+      
+      // Refresh orders periodically when popup is open
+      if (showOrders) {
+        const interval = setInterval(loadOrders, 2000);
+        return () => clearInterval(interval);
+      }
+    }
+  }, [user, showOrders]);
 
   const myProducts = products.filter((p) => p.ownerId === user?.id);
 

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 
@@ -7,6 +7,21 @@ const AdminDashboard = () => {
   const { orders, updateOrderStatus } = useData();
   const [draftUser, setDraftUser] = useState({ name: '', email: '', password: '', role: 'buyer' });
   const [showCreateForm, setShowCreateForm] = useState(false);
+  const [allTransactions, setAllTransactions] = useState([]);
+
+  useEffect(() => {
+    const loadTransactions = () => {
+      const allTx = JSON.parse(localStorage.getItem('transactions') || '[]');
+      setAllTransactions(allTx.reverse()); // Reverse to show newest first
+    };
+    
+    loadTransactions();
+    
+    // Refresh transactions periodically to catch new ones
+    const interval = setInterval(loadTransactions, 2000);
+    
+    return () => clearInterval(interval);
+  }, []);
 
   const handleCreateUser = (e) => {
               e.preventDefault();
@@ -169,9 +184,9 @@ const AdminDashboard = () => {
                 style={{
                   flex: 1,
                   padding: '10px 12px',
-                  border: '1px solid rgba(255, 255, 255, 0.2)',
+                  border: '1px solid rgba(255,255,255, 0.2)',
                   borderRadius: '6px',
-                  background: 'rgba(255, 255, 255, 0.1)',
+                  background: 'rgba(0, 0, 0, 0.8)',
                   color: 'white',
                   fontSize: '14px',
                   minWidth: '200px'
@@ -412,7 +427,7 @@ const AdminDashboard = () => {
                   fontSize: '14px',
                   textTransform: 'uppercase',
                   letterSpacing: '0.5px'
-                }}>Order ID</th>
+                }}>Transaction ID</th>
                 <th style={{ 
                   color: '#5eed3a', 
                   padding: '16px 12px', 
@@ -421,7 +436,7 @@ const AdminDashboard = () => {
                   fontSize: '14px',
                   textTransform: 'uppercase',
                   letterSpacing: '0.5px'
-                }}>Product</th>
+                }}>Buyer Name</th>
                 <th style={{ 
                   color: '#5eed3a', 
                   padding: '16px 12px', 
@@ -430,7 +445,16 @@ const AdminDashboard = () => {
                   fontSize: '14px',
                   textTransform: 'uppercase',
                   letterSpacing: '0.5px'
-                }}>Quantity</th>
+                }}>Farmer Name</th>
+                <th style={{ 
+                  color: '#5eed3a', 
+                  padding: '16px 12px', 
+                  textAlign: 'left', 
+                  fontWeight: 'bold',
+                  fontSize: '14px',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.5px'
+                }}>Total</th>
                 <th style={{ 
                   color: '#5eed3a', 
                   padding: '16px 12px', 
@@ -448,91 +472,60 @@ const AdminDashboard = () => {
                   fontSize: '14px',
                   textTransform: 'uppercase',
                   letterSpacing: '0.5px'
-                }}>Actions</th>
+                }}>Date</th>
               </tr>
             </thead>
             <tbody>
-              {orders.map((order, index) => (
-                <tr key={order.id} style={{
-                  background: index % 2 === 0 ? 'rgba(255, 255, 255, 0.02)' : 'rgba(255, 255, 255, 0.05)',
-                  transition: 'background 0.3s ease'
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = 'rgba(94, 237, 58, 0.1)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = index % 2 === 0 ? 'rgba(255, 255, 255, 0.02)' : 'rgba(255, 255, 255, 0.05)';
-                }}>
-                  <td style={{ padding: '16px 12px', borderBottom: '1px solid rgba(255, 255, 255, 0.1)' }}>#{order.id}</td>
-                  <td style={{ padding: '16px 12px', borderBottom: '1px solid rgba(255, 255, 255, 0.1)' }}>{order.productName}</td>
-                  <td style={{ padding: '16px 12px', borderBottom: '1px solid rgba(255, 255, 255, 0.1)' }}>{order.quantity}</td>
-                  <td style={{ padding: '16px 12px', borderBottom: '1px solid rgba(255, 255, 255, 0.1)' }}>
-                    <span style={{
-                      display: 'inline-block',
-                      padding: '6px 12px',
-                      borderRadius: '20px',
-                      fontSize: '12px',
-                      fontWeight: 'bold',
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.5px',
-                      ...getStatusStyle(order.status)
-                    }}>
-                      {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
-                    </span>
-                  </td>
-                  <td style={{ padding: '16px 12px', borderBottom: '1px solid rgba(255, 255, 255, 0.1)' }}>
-                    <button 
-                      onClick={() => updateOrderStatus(order.id, 'approved')}
-                      style={{
-                        background: '#5eed3a',
-                        color: 'black',
-                        border: 'none',
-                        padding: '6px 12px',
-                        borderRadius: '6px',
-                        fontSize: '12px',
-                        fontWeight: 'bold',
-                        cursor: 'pointer',
-                        marginRight: '8px',
-                        transition: 'all 0.3s ease'
-                      }}
-                      onMouseEnter={(e) => {
-                        e.target.style.background = '#4ddb2a';
-                        e.target.style.transform = 'translateY(-1px)';
-                      }}
-                      onMouseLeave={(e) => {
-                        e.target.style.background = '#5eed3a';
-                        e.target.style.transform = 'translateY(0)';
-                      }}
-                    >
-                      Approve
-                    </button>
-                    <button 
-                      onClick={() => updateOrderStatus(order.id, 'flagged')}
-                      style={{
-                        background: '#ff6b6b',
-                        color: 'white',
-                        border: 'none',
-                        padding: '6px 12px',
-                        borderRadius: '6px',
-                        fontSize: '12px',
-                        fontWeight: 'bold',
-                        cursor: 'pointer',
-                        transition: 'all 0.3s ease'
-                      }}
-                      onMouseEnter={(e) => {
-                        e.target.style.background = '#ff5252';
-                        e.target.style.transform = 'translateY(-1px)';
-                      }}
-                      onMouseLeave={(e) => {
-                        e.target.style.background = '#ff6b6b';
-                        e.target.style.transform = 'translateY(0)';
-                      }}
-                    >
-                      Flag
-                    </button>
+              {allTransactions.length === 0 ? (
+                <tr>
+                  <td colSpan={6} style={{ padding: '40px', textAlign: 'center', color: 'rgba(255, 255, 255, 0.7)' }}>
+                    No transactions yet.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                allTransactions.map((tx, index) => (
+                  <tr key={tx.transactionId} style={{
+                    background: index % 2 === 0 ? 'rgba(255, 255, 255, 0.02)' : 'rgba(255, 255, 255, 0.05)',
+                    transition: 'background 0.3s ease'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.background = 'rgba(94, 237, 58, 0.1)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.background = index % 2 === 0 ? 'rgba(255, 255, 255, 0.02)' : 'rgba(255, 255, 255, 0.05)';
+                  }}>
+                    <td style={{ padding: '16px 12px', borderBottom: '1px solid rgba(255, 255, 255, 0.1)' }}>
+                      {tx.transactionId}
+                    </td>
+                    <td style={{ padding: '16px 12px', borderBottom: '1px solid rgba(255, 255, 255, 0.1)' }}>
+                      {tx.buyerName || 'N/A'}
+                    </td>
+                    <td style={{ padding: '16px 12px', borderBottom: '1px solid rgba(255, 255, 255, 0.1)' }}>
+                      {tx.farmerName || 'N/A'}
+                    </td>
+                    <td style={{ padding: '16px 12px', borderBottom: '1px solid rgba(255, 255, 255, 0.1)', color: '#5eed3a', fontWeight: '600' }}>
+                      ₹{Number(tx.total || 0).toLocaleString('en-IN')}
+                    </td>
+                    <td style={{ padding: '16px 12px', borderBottom: '1px solid rgba(255, 255, 255, 0.1)' }}>
+                      <span style={{
+                        display: 'inline-block',
+                        padding: '6px 12px',
+                        borderRadius: '20px',
+                        fontSize: '12px',
+                        fontWeight: 'bold',
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.5px',
+                        ...getStatusStyle(tx.status)
+                      }}>
+                        {tx.status.charAt(0).toUpperCase() + tx.status.slice(1)}
+                      </span>
+                    </td>
+                    <td style={{ padding: '16px 12px', borderBottom: '1px solid rgba(255, 255, 255, 0.1)' }}>
+                      {new Date(tx.date).toLocaleDateString()}
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

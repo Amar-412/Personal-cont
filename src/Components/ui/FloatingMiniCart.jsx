@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 
@@ -169,7 +169,7 @@ const FloatingMiniCart = ({ onCheckout }) => {
                 <span>₹{subtotal.toLocaleString('en-IN')}</span>
               </div>
               <button onClick={onCheckout} style={{ marginTop: 10, width: '100%', padding: '10px 12px', background: '#16a34a', color: '#fff', borderRadius: 8, border: 'none' }} disabled={!user || cart.length === 0}>
-                Checkout
+                Go to Cart
               </button>
             </>
           )}
