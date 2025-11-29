@@ -7,9 +7,42 @@ const Login = ({ onSuccess, onSwitchToRegister }) => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
+  const isValidGmail = (value) => {
+    if (!value) return false;
+    if (/\s/.test(value)) return false;
+    const gmailRegex = /^[A-Za-z0-9._+-]+@gmail\.com$/;
+    return gmailRegex.test(value);
+  };
+
+  const isStrongPassword = (value) => {
+    if (!value) return false;
+    if (/\s/.test(value)) return false;
+    if (value.length < 8) return false;
+    if (!/[A-Z]/.test(value)) return false;
+    if (!/[a-z]/.test(value)) return false;
+    if (!/[0-9]/.test(value)) return false;
+    if (!/[!@#$%&*?+\-]/.test(value)) return false;
+    // Only allow standard ASCII characters
+    if (!/^[\x20-\x7E]+$/.test(value)) return false;
+    return true;
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     setError('');
+
+    if (!isValidGmail(email)) {
+      setError('Please enter a valid Gmail address (example@gmail.com).');
+      return;
+    }
+
+    if (!isStrongPassword(password)) {
+      setError(
+        'Password must be at least 8 characters and include uppercase, lowercase, number, and symbol (! @ # $ % & * ? + -).'
+      );
+      return;
+    }
+
     try {
       login(email, password);
       onSuccess?.();

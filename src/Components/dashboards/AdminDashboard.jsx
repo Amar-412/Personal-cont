@@ -8,6 +8,26 @@ const AdminDashboard = () => {
   const [draftUser, setDraftUser] = useState({ name: '', email: '', password: '', role: 'buyer' });
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [allTransactions, setAllTransactions] = useState([]);
+  const [createError, setCreateError] = useState('');
+
+  const isValidGmail = (value) => {
+    if (!value) return false;
+    if (/\s/.test(value)) return false;
+    const gmailRegex = /^[A-Za-z0-9._+-]+@gmail\.com$/;
+    return gmailRegex.test(value);
+  };
+
+  const isStrongPassword = (value) => {
+    if (!value) return false;
+    if (/\s/.test(value)) return false;
+    if (value.length < 8) return false;
+    if (!/[A-Z]/.test(value)) return false;
+    if (!/[a-z]/.test(value)) return false;
+    if (!/[0-9]/.test(value)) return false;
+    if (!/[!@#$%&*?+\-]/.test(value)) return false;
+    if (!/^[\x20-\x7E]+$/.test(value)) return false;
+    return true;
+  };
 
   useEffect(() => {
     const loadTransactions = () => {
@@ -24,14 +44,28 @@ const AdminDashboard = () => {
   }, []);
 
   const handleCreateUser = (e) => {
-              e.preventDefault();
-              try {
-                createUser(draftUser);
-                setDraftUser({ name: '', email: '', password: '', role: 'buyer' });
+    e.preventDefault();
+    setCreateError('');
+
+    if (!isValidGmail(draftUser.email)) {
+      setCreateError('Please enter a valid Gmail address (example@gmail.com).');
+      return;
+    }
+
+    if (!isStrongPassword(draftUser.password)) {
+      setCreateError(
+        'Password must be at least 8 characters and include uppercase, lowercase, number, and symbol (! @ # $ % & * ? + -).'
+      );
+      return;
+    }
+
+    try {
+      createUser(draftUser);
+      setDraftUser({ name: '', email: '', password: '', role: 'buyer' });
       setShowCreateForm(false);
-              } catch (err) {
-                alert(err.message);
-              }
+    } catch (err) {
+      setCreateError(err.message);
+    }
   };
 
   const getStatusStyle = (status) => {
